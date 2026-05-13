@@ -40,6 +40,7 @@ export async function createProduto(data) {
 
 export async function listProdutos() {
   return prisma.produto.findMany({
+    where: { ativo: true },
     orderBy: { id: "asc" },
     include: produtoInclude,
   });
@@ -47,8 +48,8 @@ export async function listProdutos() {
 
 export async function getProdutoById(idParam) {
   const id = parseId(idParam);
-  const produto = await prisma.produto.findUnique({
-    where: { id },
+  const produto = await prisma.produto.findFirst({
+    where: { id, ativo: true },
     include: produtoInclude,
   });
 

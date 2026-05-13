@@ -38,6 +38,7 @@ export async function createCliente(data) {
 
 export async function listClientes() {
   return prisma.cliente.findMany({
+    where: { ativo: true },
     orderBy: { id: "asc" },
     include: clienteInclude,
   });
@@ -45,8 +46,8 @@ export async function listClientes() {
 
 export async function getClienteById(idParam) {
   const id = parseId(idParam);
-  const cliente = await prisma.cliente.findUnique({
-    where: { id },
+  const cliente = await prisma.cliente.findFirst({
+    where: { id, ativo: true },
     include: clienteInclude,
   });
 

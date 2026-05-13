@@ -24,6 +24,10 @@ function serializeFuncionario(funcionario) {
 }
 
 async function buildFuncionarioData(data, { partial = false } = {}) {
+  if (data.senhaHash !== undefined) {
+    throw new AppError("O campo senhaHash nao pode ser enviado. Informe apenas senha.", 400);
+  }
+
   if (!partial) {
     requireFields(data, [
       "nome",
@@ -38,7 +42,7 @@ async function buildFuncionarioData(data, { partial = false } = {}) {
       "email",
     ]);
 
-    if (!data.senha && !data.senhaHash) {
+    if (!data.senha) {
       throw new AppError("O campo senha e obrigatorio.", 400);
     }
   }
@@ -70,8 +74,6 @@ async function buildFuncionarioData(data, { partial = false } = {}) {
 
   if (data.senha) {
     funcionarioData.senhaHash = await bcrypt.hash(data.senha, 10);
-  } else if (data.senhaHash) {
-    funcionarioData.senhaHash = data.senhaHash;
   }
 
   return funcionarioData;
@@ -88,6 +90,7 @@ export async function createFuncionario(data) {
 
 export async function listFuncionarios() {
   const funcionarios = await prisma.funcionario.findMany({
+    where: { ativo: true },
     orderBy: { id: "asc" },
     include: funcionarioInclude,
   });
@@ -97,8 +100,8 @@ export async function listFuncionarios() {
 
 export async function getFuncionarioById(idParam) {
   const id = parseId(idParam);
-  const funcionario = await prisma.funcionario.findUnique({
-    where: { id },
+  const funcionario = await prisma.funcionario.findFirst({
+    where: { id, ativo: true },
     include: funcionarioInclude,
   });
 
